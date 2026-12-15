@@ -23,4 +23,4 @@ const config = {
   scene: [LogoScene, GameScene]
 };
 
-window.__GAME__ = new Phaser.Game(config);
+new Phaser.Game(config);

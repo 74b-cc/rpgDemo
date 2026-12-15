@@ -184,6 +184,7 @@ export default class GameScene extends Phaser.Scene {
   }
 
   layoutPrompt(show) {
+    this.npc.label.setVisible(!show);
     if (!show) {
       this.prompt.setVisible(false);
       return;
