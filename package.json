@@ -1,10 +1,10 @@
 {
-  "name": "dustline-rally",
+  "name": "midnight-overdrive",
   "version": "1.0.0",
   "private": true,
-  "description": "A self-contained procedural desert rally time trial",
+  "description": "A procedural Three.js arcade racing time trial at Neon Harbor",
   "scripts": {
-    "start": "node -e \"const fs=require('node:fs'),http=require('node:http'),port=process.env.PORT||8080;http.createServer((req,res)=>{if(!['/','/index.html'].includes(req.url.split('?')[0])){res.writeHead(204).end();return}res.setHeader('Content-Type','text/html; charset=utf-8');fs.createReadStream('index.html').pipe(res)}).listen(port,()=>console.log('Dustline Rally on port '+port))\"",
+    "start": "node -e \"const fs=require('node:fs'),http=require('node:http'),port=process.env.PORT||8080;http.createServer((req,res)=>{if(!['/','/index.html'].includes(req.url.split('?')[0])){res.writeHead(204).end();return}res.setHeader('Content-Type','text/html; charset=utf-8');fs.createReadStream('index.html').pipe(res)}).listen(port,()=>console.log('Midnight Overdrive on port '+port))\"",
     "build": "node -e \"const fs=require('node:fs');fs.mkdirSync('dist',{recursive:true});fs.copyFileSync('index.html','dist/index.html')\""
   },
   "license": "MIT"
