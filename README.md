@@ -1,26 +1,29 @@
-# Midnight Overdrive
+# Feral Circuit · 雾林都市
 
-A three-lap arcade time trial around Neon Harbor. The complete game lives in `index.html`. Its only remote dependency is the pinned Three.js ES module (r160, via jsDelivr with an unpkg fallback). All car and circuit geometry, artwork, textures, and sounds are generated in the browser.
+在雾林城完成三圈计时赛。沿途有空中花园、从楼体倾泻的瀑布、巡逻机器人与鹿群；抬头可以看到机械龙掠过建筑。驾驶舱的中央后视镜显示赛道后方的实时画面。方向盘、双臂和仪表随操作联动。
 
-## Play
+## 运行
 
-Open `index.html` in a WebGL-capable browser with internet access, or run `npm start` and open `http://localhost:8080`. No installation is required. `PORT` selects another server port; `npm run build` copies the HTML to `dist/index.html`.
+整个游戏在 `index.html` 中。无需安装依赖；下载后用现代浏览器打开，或在此目录运行 `npm start`，访问 `http://localhost:8080`。`PORT` 可更改端口；`npm run build` 将同一文件复制到 `dist/index.html`。
 
-| Action | Input |
+页面内嵌 Three.js 0.181.1 的压缩 ES 模块与许可。支持 `DecompressionStream` 的浏览器无需网络；旧浏览器才尝试从 CDN 加载同版本引擎。几何、天空密度纹理、仪表图形和音效均由代码生成。WebGPU 优先，若不可用则回退到 WebGL 2；右上角显示实际后端。在手机上通过服务器访问时，使用 HTTPS 以便启用 WebGPU。
+
+## 驾驶
+
+| 操作 | 键盘 / 触屏 |
 | --- | --- |
-| Start / race again | Start Race or Enter |
-| Accelerate | W or ↑ |
-| Brake, then reverse | S or ↓ |
-| Steer | A / D or ← / → |
-| Drift | Hold Space while steering at speed. Release to convert charge into mini-turbo. |
-| Recover on track | R during a race; recovery returns to the last cleared gate without resetting the clock. |
-| Pause / resume | P or Esc |
-| Restart race | R on the finish or pause screen |
+| 起跑 | Enter / 开始驾驶 |
+| 油门、刹车或倒车 | W、S 或 ↑、↓ / 油门、刹车 |
+| 转向 | A、D 或 ←、→ / 左右键；可与油门同时按住 |
+| 漂移 | 达到速度后，转向并按住空格 / 漂移；蓄能后松开获得短时加速 |
+| 切换驾驶舱与追尾视角 | C / 视角；在驾驶舱画面中拖动可环顾 |
+| 暂停、继续 | P、Esc / Ⅱ；切换标签页会自动暂停 |
+| 复位 / 重赛 | 比赛中按 R 返回上一检查门，计时继续；暂停或完赛后可重新开始 |
 
-Touch driving buttons appear on touch devices. Audio starts on gameplay keyboard input or touch driving input, not on page load. Green chevron pads grant turbo when driven over. Clear eight gates in order each lap, then cross the finish after three laps. The best completed lap is stored locally when browser storage is available.
+每圈依次通过八个检查门。HUD 显示速度、圈数、当前与最佳圈时、漂移蓄能；完赛后显示总用时。天气可在自动变化、晴空和暴雨之间切换。雨势会改变云层、雾、湿路反射和雨声；靠近瀑布时水声增强。
 
-## Simulation
+## 模拟与渲染
 
-- Driving and spring-camera integration use 1/120-second steps. Each animation frame contributes at most 50 ms. Losing focus pauses the race, clears controls, and discards timing debt.
-- Track coordinates follow an arc-length-sampled closed spline. Each gate accepts only a short forward crossing of the next expected distance. Reverse crossings, jumps over gates, and car recovery do not grant lap credit.
-- A resize observer updates both the renderer drawing buffer and the perspective camera projection for viewport, orientation, and fullscreen changes.
+- 车辆使用 1/120 秒固定步长。每帧最多追赶 50 毫秒；失焦清空输入并暂停，不补算后台时间。只有正向且连续跨过下一道门才记分。
+- 云层沿视线采样三维密度场；湿路使用实时平面反射，后视镜使用独立的后向相机。触屏设备降低像素比上限、反射分辨率和云采样数。120 Hz 指物理步长，不是渲染帧率保证。
+- 画面容器尺寸变化时重新设置绘图缓冲和透视相机。声音只在用户交互后启动，可随时静音。
