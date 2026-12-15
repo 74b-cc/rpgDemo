@@ -1,114 +1,63 @@
-class Player {
-    constructor(body,config) {
-        this.init();
-        this.body = body;
-        this.sysConfig = config;
+import { createWalkAnims, showIdle, showWalk } from './action';
+
+const IDLE = {
+  down: 1,
+  left: 4,
+  right: 7,
+  up: 10
+};
+
+export default class Player {
+  constructor(scene, x, y) {
+    this.direction = 'down';
+    this.speed = 120;
+    createWalkAnims(scene, 'sheet-hero', 'hero', 3, true);
+
+    this.sprite = scene.physics.add.sprite(x, y, 'sheet-hero', IDLE.down);
+    this.sprite.setCollideWorldBounds(true);
+    this.sprite.body.setAllowGravity(false);
+    this.sprite.body.setSize(14, 28);
+    this.sprite.body.setOffset(9, 2);
+    this.sprite.setDepth(y);
+  }
+
+  freeze() {
+    this.sprite.setVelocity(0, 0);
+    showIdle(this.sprite, IDLE[this.direction]);
+    this.sprite.setDepth(this.sprite.y);
+  }
+
+  update(cursors, wasd) {
+    const left = cursors.left.isDown || wasd.left.isDown;
+    const right = cursors.right.isDown || wasd.right.isDown;
+    const up = cursors.up.isDown || wasd.up.isDown;
+    const down = cursors.down.isDown || wasd.down.isDown;
+
+    let vx = 0;
+    let vy = 0;
+    if (left) vx -= 1;
+    if (right) vx += 1;
+    if (up) vy -= 1;
+    if (down) vy += 1;
+
+    if (vx !== 0 && vy !== 0) {
+      const scale = Math.SQRT1_2;
+      vx *= scale;
+      vy *= scale;
     }
 
-    init() {
-        this.downImgArr = [0, 1, 2];
-        this.leftImgArr = [3, 4, 5];
-        this.rightImgArr = [6, 7, 8];
-        this.upImgArr = [9, 10, 11];
-        // 移动速度
-        this.speed = 3;
+    this.sprite.setVelocity(vx * this.speed, vy * this.speed);
+
+    if (vx === 0 && vy === 0) {
+      showIdle(this.sprite, IDLE[this.direction]);
+    } else if (Math.abs(vx) >= Math.abs(vy)) {
+      this.direction = vx < 0 ? 'left' : 'right';
+      showWalk(this.sprite, 'hero', this.direction);
+    } else {
+      this.direction = vy < 0 ? 'up' : 'down';
+      showWalk(this.sprite, 'hero', this.direction);
     }
 
-    left() {
-        this.body.x > this.speed ?
-            this.body.x -= this.speed : void(0)
-    }
-
-    right() {
-        this.body.x + this.speed < this.sysConfig.width ?
-            this.body.x += this.speed : void(0)
-    }
-
-    up() {
-        this.body.y  > this.speed ?
-        this.body.y -= this.speed : void(0)
-    }
-
-    down() {
-        this.body.y + this.speed < this.sysConfig.height ?
-            this.body.y += this.speed : void(0)
-    }
-
-    getPlayerFrams(p,mode){
-        let frames = p.anims.generateFrameNumbers('sheet-hero');
-        switch(mode) {
-            case 'down':
-                return frames.splice(0,3);
-            case 'left':
-                return frames.splice(3,3);
-            case 'right':
-                return frames.splice(6,3);
-            case 'up':
-                return frames.splice(9,3);
-        }
-    }
-
-    getWalkActions(){
-        return {
-            left : 'walkLeft',
-            right: 'walkRight',
-            up: 'walkUp',
-            down: 'walkDown'
-        }
-    }
-
-    stopActions(){
-        let actions = this.getWalkActions();
-        this.stopAction(actions['left']);
-        this.stopAction(actions['right']);
-        this.stopAction(actions['up']);
-        this.stopAction(actions['down']);
-    }
-
-    stopAction(keyName){
-       let animationManager = this.body.anims.animationManager;
-       let anim = animationManager.anims['entries'][keyName];
-       this.body.anims.play(anim);
-    }
-
-    playAction(mode){
-        let actions = this.getWalkActions();
-        let keyName = actions[mode];
-        this.body.anims.play(keyName);
-    }
-
-    loadAllWalkAnim(p){
-        this.loadWalkAnim(p,'left');
-        this.loadWalkAnim(p,'right');
-        this.loadWalkAnim(p,'up');
-        this.loadWalkAnim(p,'down',true);
-    }
-
-    loadWalkAnim(p,mode,isPlay=false){
-        let actions = this.getWalkActions();
-        let keyName = actions[mode];
-        let frames = this.getPlayerFrams(p,mode);
-        let config = {
-            key: keyName,
-            frames: frames,
-            frameRate: 6,
-            yoyo: true,
-            repeat: -1
-        };
-        p.anims.create(config);
-        this.body.anims.load(keyName);
-        if(isPlay){
-            this.body.anims.play(keyName);
-        }
-    }
-
-    walk(mode='left'){
-        this.stopActions();
-        this.playAction(mode);
-    }
-
-
-
+    this.sprite.setDepth(this.sprite.y);
+  }
 }
-
-export default Player
